@@ -14,6 +14,21 @@ flutter test --plain-name 'Counter increments smoke test'   # one test by name
 flutter build macos                   # or apk, ios, linux, windows
 ```
 
+## Git hooks and CI
+
+Set up once per clone (macOS):
+
+```sh
+brew install lefthook gitleaks
+lefthook install
+```
+
+- `pre-commit` formats staged Dart files and stages the result, then runs `flutter analyze`, `gitleaks` and `tool/check_files.sh` (conflict markers, files over 1 MB).
+- `commit-msg` runs `tool/check_commit_msg.sh`, which enforces the types, the 50 character limit and the missing period. Scope is optional.
+- CI (`.github/workflows/ci.yml`) repeats these checks and adds `flutter test`, `dependency_validator` and `flutter pub get --enforce-lockfile`.
+- `main` only accepts pull requests with passing checks, merged by rebase, so every commit must pass on its own.
+- CI pins the Flutter version. Change it in the workflow when upgrading Flutter.
+
 ## Current state
 
 The app is still the unmodified Flutter counter template: all Dart code is in `lib/main.dart`, with one widget test. No state management, routing or persistence approach has been chosen yet. The Android application ID is `app.pomatotimer.pomato`.
