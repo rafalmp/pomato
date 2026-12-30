@@ -1,0 +1,29 @@
+# Git hooks. The same checks run in .github/workflows/ci.yml.
+min_version: 2.3.3
+
+pre-commit:
+  jobs:
+    - name: format
+      glob: "*.dart"
+      exclude:
+        - ".agents/**"
+      run: dart format {staged_files}
+      stage_fixed: true
+
+    - name: analyze
+      glob:
+        - "*.dart"
+        - "pubspec.yaml"
+        - "analysis_options.yaml"
+      run: flutter analyze
+
+    - name: secrets
+      run: gitleaks git --pre-commit --staged --redact --verbose
+
+    - name: files
+      run: tool/check_files.sh --cached
+
+commit-msg:
+  jobs:
+    - name: message
+      run: tool/check_commit_msg.sh {1}
