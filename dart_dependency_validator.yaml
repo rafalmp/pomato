@@ -1,0 +1,4 @@
+# The Flutter SDK is required even though no file imports package:flutter
+# (widgets come from material_ui).
+ignore:
+  - flutter
